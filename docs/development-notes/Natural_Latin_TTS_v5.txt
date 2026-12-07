@@ -1,0 +1,32 @@
+Answer Machine v5 - natural / Latin TTS
+
+Changes
+- Adds a Natural / Latin TTS option, enabled by default.
+- Generic Spanish and Auto-detected Spanish now prefer es-MX rather than es-ES.
+- Spoken voice choices now include Latin Spanish (Mexico and US) and Spain.
+- Voice selection prioritizes exact locale, high quality, and neural/natural/
+  enhanced/network voice names. Compact/legacy voices are deprioritized.
+- The selected Android voice name, locale, quality, and network/on-device mode
+  are written to the app log.
+- Answers are cleaned for speech without changing their displayed text:
+  markdown decoration and list formatting are removed, and line breaks become
+  natural sentence boundaries.
+- Long answers are spoken as punctuation-aware phrases with real silent pauses.
+- Extreme requested speeds use a clean articulation band plus phrase length and
+  pauses, avoiding the slurred/robotic stretching caused by extreme engine rates.
+- Speed choices are expanded from 6 to 20 granular paces:
+  0.50, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00,
+  1.05, 1.10, 1.15, 1.20, 1.25, 1.30, 1.40, 1.50, 1.75, 2.00.
+- Existing saved six-speed choices are migrated to their matching new values.
+- TTS range/cursor reporting and the v4 completion watchdog remain compatible
+  with multi-phrase playback.
+
+Important
+The app can choose and pace installed Android voices, but it cannot turn a
+low-quality TTS engine into a neural voice. For the most human result, install
+or update Speech Services by Google and install a high-quality Spanish (Mexico
+or United States) voice. Network voices may require internet access.
+
+Version
+versionCode=6
+versionName=5.0

@@ -1,0 +1,26 @@
+
+
+Repeat-by-answer-prefix queued/no-resume patch applied.
+
+Requested behavior covered:
+- Repeat a past answer after a cue even while another request is still processing.
+- Do not omit, cancel, or suppress a request that is still processing.
+- Repeat playback commands can be placed ahead of normal pending answer speech.
+- Once processing finishes, the newly processed normal answer is queued.
+- When no higher-priority repeat speech commands remain, pending normal answers are spoken.
+- If a repeat command interrupts a normal answer that is already being spoken, that interrupted spoken answer is not requeued/resumed.
+
+Implementation:
+1. AnswerMachine stores session answer history from normal Gemini replies.
+2. With repeat-prefix enabled, audio uses transcript-first flow even if the old one-pass toggle is off.
+3. After transcription, AnswerMachine checks local repeat-prefix history before asking Gemini to generate a new answer.
+4. Matched repeat cues call MainActivity.onRepeatReply and do not make an answer-generation request.
+5. The API executor uses two worker slots so repeat transcription can run while a previous normal answer request is still waiting.
+6. Normal answer-generation calls are serialized with answerApiLock so ordinary questions keep order.
+7. Normal in-flight answers are not invalidated by repeat cues.
+8. MainActivity prioritizes repeat SpeechItems ahead of pending normal SpeechItems.
+9. MainActivity does not requeue a currently spoken answer that a repeat command interrupts.
+10. No biometric voiceprint is stored.
+
+Limit:
+- A spoken repeat cue still needs transcription. For a truly instant no-network repeat command, the app would need on-device ASR/keyword recognition or a non-speech control.

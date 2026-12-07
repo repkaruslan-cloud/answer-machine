@@ -1,0 +1,526 @@
+Main screen configurables
+Gemini API key
+Your Google Gemini API key. Required for the app to call Gemini.
+
+Model
+The Gemini model to use.
+
+Recommended:
+
+gemini-2.5-flash
+You can also test other compatible models, but some may not support audio or thinkingBudget.
+
+twoPass
+If enabled:
+
+audio -> transcript -> answer
+Usually more reliable.
+
+If disabled:
+
+audio -> transcript + answer in one request
+Usually faster, but less reliable.
+
+answerLanguage
+Controls reply language.
+
+auto    = answer in same language as user
+English = force English
+Spanish = force Spanish
+Advanced Settings configurables
+Audio capture
+sampleRate
+Default:
+
+16000
+Audio sample rate in Hz.
+
+Recommended:
+
+16000
+Lower values like 8000 use less data but may hurt transcription. Higher values may not help much and can increase request size.
+
+frameMs
+Default:
+
+20
+How many milliseconds of audio are processed per frame.
+
+Recommended:
+
+20
+Smaller frames react faster but may be noisier. Larger frames are smoother but less responsive.
+
+Voice activity detection / segmentation
+These control when the app decides you started or stopped talking.
+
+startMs
+Default:
+
+200
+How much audio the app watches before deciding speech has started.
+
+Lower = starts faster, more false triggers.
+
+Higher = fewer false starts, but more delay.
+
+Recommended:
+
+200
+endMs
+Default:
+
+650
+How long the app waits after speech becomes quiet before ending the utterance and sending it to Gemini.
+
+This is important.
+
+Lower:
+
+450
+means faster replies, but it may cut you off.
+
+Higher:
+
+900-1000
+is better for math, tutoring, or long questions.
+
+Recommended for your use:
+
+900
+startRatio
+Default:
+
+0.60
+Percentage of the startMs window that must look like speech before the app starts recording an utterance.
+
+Higher = harder to trigger.
+
+Lower = easier to trigger.
+
+Recommended:
+
+0.60
+endRatio
+Default:
+
+0.08
+Percentage of the recent endMs window that can still contain speech before the app decides you stopped.
+
+Lower = waits for stronger silence.
+
+Higher = ends more aggressively.
+
+Recommended:
+
+0.08
+minUttMs
+Default:
+
+350
+Minimum utterance length in milliseconds.
+
+Shorter sounds are ignored.
+
+Lower if it misses short words like:
+
+yes
+no
+Newton
+prices
+Recommended:
+
+350
+For very short commands:
+
+200
+maxUttSeconds
+Default:
+
+10.0
+Maximum length of one captured utterance in seconds.
+
+If you talk longer than this, the app forcibly sends the audio.
+
+Recommended:
+
+10.0
+For long explanations:
+
+15.0
+or:
+
+20.0
+But longer clips are slower and more expensive.
+
+energyThreshold
+Default:
+
+180.0
+How loud audio must be to count as speech.
+
+Lower = detects quieter speech.
+
+Higher = ignores more background noise.
+
+If quiet speech is missed:
+
+120
+If noise triggers it:
+
+250
+utteranceEnergyThreshold
+Default:
+
+60.0
+Average energy required for the whole utterance to be accepted.
+
+This filters out very quiet/noisy false captures.
+
+If quiet real speech is rejected:
+
+40
+If background noise keeps getting sent:
+
+80
+Gemini output / answer settings
+temperature
+Default:
+
+0.0
+Controls randomness.
+
+Lower = more consistent.
+
+Higher = more creative but less predictable.
+
+Recommended for JSON stability:
+
+0.0
+maxItems
+Default:
+
+3
+Maximum number of reply-worthy items Gemini can return from one utterance.
+
+Example: if you ask three questions at once, it may return up to three answers.
+
+Recommended:
+
+3
+For simple voice assistant behavior:
+
+1
+maxAnswerWords
+Default:
+
+45
+Maximum words per answer.
+
+Higher gives fuller answers.
+
+For quick replies:
+
+45
+For tutoring/math:
+
+100-150
+Recommended for your use:
+
+120
+maxOutputTokens
+Default:
+
+1024
+Maximum Gemini output budget for the answer step.
+
+If JSON gets cut off or parse errors happen, raise this.
+
+Recommended normal:
+
+1024
+Recommended for tutoring:
+
+2048
+Recommended if using reasoning effort:
+
+4096
+transcribeOutputTokens
+Default:
+
+180
+Maximum Gemini output budget for the transcription step.
+
+If transcripts get cut off or include notes, raise this.
+
+Recommended normal:
+
+180
+Recommended for longer speech:
+
+256
+apiTimeoutMs
+Default:
+
+25000
+How long the app waits for Gemini before timing out.
+
+Measured in milliseconds.
+
+25000 = 25 seconds
+45000 = 45 seconds
+60000 = 60 seconds
+If you get timeout errors, raise it.
+
+Recommended:
+
+45000
+Reasoning effort
+thinkingBudget
+Default:
+
+0
+Controls Gemini 2.5 reasoning/thinking budget.
+
+Use:
+
+-1    = do not send thinkingConfig; use model default
+0     = reasoning off / fastest / best JSON reliability
+500   = low reasoning
+1000  = medium reasoning
+4000  = high reasoning
+For your current app, I recommend:
+
+0
+because your screenshots showed JSON parse errors.
+
+For better math reasoning:
+
+500
+But if you increase reasoning, also increase:
+
+maxOutputTokens = 4096
+apiTimeoutMs = 60000
+Context memory
+These control how much previous conversation Gemini sees.
+
+contextUtterances
+Default:
+
+10
+How many recent conversation lines are remembered.
+
+Higher = better memory.
+
+Lower = less context and faster/cheaper requests.
+
+For casual use:
+
+10
+For tutoring/math:
+
+50
+contextChars
+Default:
+
+1600
+Maximum number of context characters sent to Gemini.
+
+This is one of the most important settings.
+
+Higher = better memory, especially for equations.
+
+Default:
+
+1600
+Recommended for tutoring:
+
+8000
+For longer sessions:
+
+12000-16000
+But higher context increases token use and latency.
+
+resetContextMs
+Default:
+
+35000
+How long the app waits during silence before clearing conversation context.
+
+Measured in milliseconds.
+
+35000 = 35 seconds
+900000 = 15 minutes
+0 = never auto-reset
+For your use, 35 seconds is too short.
+
+Recommended for tutoring:
+
+900000
+or disable auto reset:
+
+0
+dedupeTtlMs
+Default:
+
+25000
+How long the app suppresses repeated answers to the same resolved intent.
+
+Measured in milliseconds.
+
+25000 = 25 seconds
+0 = disable duplicate suppression
+This prevents the app from answering the same detected question repeatedly.
+
+If it refuses to answer repeated/corrected questions, lower it or disable:
+
+0
+Recommended:
+
+10000-25000
+
+Main screen repeat option
+Repeat answers when I say the beginning of a past reply
+Default:
+
+enabled
+
+When enabled, the app remembers Gemini replies during the current listening session.
+
+If Gemini previously answered:
+
+The sun's red; the night's dark.
+
+You can say:
+
+The sun's...
+
+and the app repeats the remembered reply instead of sending that cue to Gemini as a new question.
+
+This is text/prefix matching, not biometric voice identification. The existing own-spoken-reply echo filter is still used to avoid treating the phone speaker's TextToSpeech as a new user command.
+
+Advanced repeat settings
+repeatHistoryLimit
+Default:
+
+80
+
+How many replies from the current listening session are kept for repeat-by-prefix matching.
+
+0 disables repeat memory.
+
+repeatPrefixMinWords
+Default:
+
+2
+
+Minimum number of words required in the repeat cue.
+
+2 lets short cues like:
+
+The sun's...
+
+work. Raise this if normal speech accidentally triggers repeats.
+
+repeatPrefixMinChars
+Default:
+
+6
+
+Minimum number of compact letters/numbers required in the repeat cue after punctuation and spaces are removed.
+
+This prevents very short words such as "the" or "ok" from triggering repeats.
+
+repeatPrefixMaxWords
+Default:
+
+24
+
+Maximum number of words accepted as a repeat cue.
+
+Higher values let you quote a longer part of an answer. Lower values reduce the chance that ordinary speech is mistaken for a repeat request.
+
+Repeat speed behavior
+If you request the same remembered answer again and again, spoken playback slows down automatically:
+
+repeat #1 = selected spoken answer speed
+repeat #2 = about 85% of selected speed
+repeat #3 = about 72% of selected speed
+later repeats keep slowing until a safe lower limit
+
+Restart while speaking
+While the app is already speaking, saying one matching phrase once is treated as harmless shadowing and ignored.
+
+To restart intentionally from a specific part, say the same cue twice:
+
+The sun's red The sun's red
+
+Main screen repeat option
+Repeat answers when I say the beginning of a past reply
+Default:
+
+enabled
+
+When enabled, the app remembers Gemini replies during the current listening session.
+
+If Gemini previously answered:
+
+The sun's red; the night's dark.
+
+You can say:
+
+The sun's...
+
+and the app repeats the remembered reply instead of sending that cue to Gemini as a new question.
+
+Queued repeat behavior
+The repeat check runs immediately after transcription and before answer generation.
+
+This means a matched repeat cue does not ask Gemini to generate a new answer.
+
+If another normal answer request is already in flight, repeat transcription can run in a second API worker slot.
+
+The still-processing normal request is not cancelled or omitted. When it finishes, its answer is queued and spoken after pending repeat playback commands finish.
+
+Interrupted spoken answer behavior
+If a repeat command interrupts an answer that is already being spoken, the interrupted spoken answer is not requeued or resumed.
+
+Answers that are still processing in the background are different: they are not cancelled and will still be queued when processing finishes.
+
+Advanced repeat settings
+repeatHistoryLimit
+Default:
+
+80
+
+How many replies from the current listening session are kept for repeat-by-prefix matching.
+
+0 disables repeat memory.
+
+repeatPrefixMinWords
+Default:
+
+2
+
+Minimum number of words required in the repeat cue.
+
+repeatPrefixMinChars
+Default:
+
+6
+
+Minimum number of compact letters/numbers required in the repeat cue after punctuation and spaces are removed.
+
+repeatPrefixMaxWords
+Default:
+
+24
+
+Maximum number of words accepted as a repeat cue.
+
+Restart while speaking
+While the app is already speaking, saying one matching phrase once is treated as harmless shadowing and ignored.
+
+To restart intentionally from a specific part, say the same cue twice:
+
+The sun's red The sun's red

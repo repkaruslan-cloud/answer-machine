@@ -1,0 +1,20 @@
+
+
+TTS echo isolation / repeat barge-in patch applied.
+
+Purpose:
+Improve recognition of intentional repeat commands while the app itself is speaking via TextToSpeech.
+
+Implementation:
+1. AnswerMachine defaults to VOICE_COMMUNICATION capture when spoken answers are enabled.
+2. AcousticEchoCanceler and NoiseSuppressor default to enabled if the device supports them.
+3. MainActivity configures TextToSpeech with AudioAttributes.USAGE_VOICE_COMMUNICATION and CONTENT_TYPE_SPEECH.
+4. The recorder uses repeatBargeInSliceMs slices while TTS is active so it does not wait for silence from its own speaker.
+5. Repeated cues are searched anywhere in a mixed transcript, which helps when the transcript starts with a few words of app-speaker echo.
+6. Repeat speech commands still interrupt already-speaking TTS and do not resume that interrupted spoken answer.
+7. Still-processing normal requests are preserved and queued when they finish.
+
+Practical limits:
+- AEC availability and quality are device/ROM dependent.
+- If the phone speaker is loud and close to the microphone, the app may still hear itself.
+- Lowering TTS volume, using headphones, or lowering repeatBargeInSliceMs can improve results.

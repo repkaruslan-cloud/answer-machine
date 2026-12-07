@@ -1,0 +1,27 @@
+Answer Machine v3 - proactive natural turn routing
+
+Primary behavior
+- Fast one-pass normal answering is the default; two-pass remains optional.
+- Natural follower chunks use punctuation first and word count only as fallback.
+- Follower turns route as follow_attempt, new_request, repeat_command, or unclear.
+- Normal turns route as new_request, context_follow_up, or not_a_request.
+- Replay requires the same remembered phrase twice. One copy is never replay.
+- Away from active TTS, both copies must occupy the whole turn, preventing a
+  stutter inside a longer request from becoming replay.
+
+Current defaults
+startMs=120
+endMs=450
+minUttMs=200
+resetContextMs=900000
+dedupeTtlMs=0
+rhythmPhraseWords=7
+rhythmPhraseMinWords=3
+rhythmPhraseMaxWords=12
+rhythmAttemptStartMs=60
+rhythmAttemptEndMs=180
+rhythmAttemptMinMs=100
+rhythmAttemptMaxMs=6000
+rhythmTranscribeOutputTokens=96
+rhythmAdvanceDelayMs=0
+rhythmModel=gemini-2.5-flash-lite

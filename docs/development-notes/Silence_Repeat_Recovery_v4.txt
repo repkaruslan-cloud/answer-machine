@@ -1,0 +1,51 @@
+Answer Machine v4 - silence, explicit replay, and self-recovery
+
+Behavior
+- Follow-after is disabled by default.
+- While follow-after is disabled, human speech that shadows the current/recent
+  spoken answer is counted as silence. An unrelated question or command remains
+  routable.
+- A past answer replays only after the same remembered answer phrase is spoken
+  twice in one turn.
+- Saying "emm, emm" repeats the latest available answer even if prefix replay is
+  disabled. Narrow ASR spellings
+  such as "em em", "um um", and "mm mm" are accepted.
+- A single emm/um/hmm remains filler/silence.
+- Rustling, shuffling, handling/impact sounds, cough/breath alone, hum,
+  wind/static, and environmental hustle/bustle without intelligible speech are
+  treated as silence/noise and never generate an answer.
+
+Feedback-loop prevention
+- Any audio captured while TTS is active is forced through the bounded
+  transcript-first probe lane, even when normal one-pass mode is selected.
+- Only the newest pending playback probe is retained.
+- The normal answer/one-pass queue is bounded; under overload the oldest
+  waiting capture is replaced by the newest so noise cannot permanently block
+  fresh requests.
+- Local TTS echo/shadow filtering runs before answer generation.
+- not_a_request and non-speech audio_event results fail closed even if a model
+  incorrectly includes an answer item.
+- The same generated resolved question/answer pair is blocked for 90 seconds.
+  Explicit doubled replay and "emm, emm" bypass that guard.
+- MainActivity also refuses duplicate automatic TTS items while allowing
+  explicit replay commands.
+
+Recovery
+- Every capture carries a processing epoch. Reset Context and Stop invalidate
+  queued/in-flight old results, so a late HTTP response cannot replay a stale
+  answer after reset/restart.
+- UI callback generations discard already-posted stale speech work.
+- A TextToSpeech completion watchdog detects a missing onDone/onError callback,
+  resets only the TTS engine, and drains queued replies without restarting the
+  microphone or AnswerMachine process.
+
+Defaults / advanced settings
+rhythmFollowEnabled=false
+playbackProbeBacklog=1
+answerBacklog=12
+disabledFollowerSilenceWindowMs=10000
+generatedReplyLoopGuardMs=90000
+
+Version
+versionCode=5
+versionName=4.0

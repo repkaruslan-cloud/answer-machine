@@ -1,0 +1,46 @@
+Rhythm follower call-and-response patch v2
+
+Behavior
+- Replaces the old "repeat a phrase to rewind/replay" rhythm behavior.
+- Each spoken answer (including a locally requested repeated answer) is split
+  into short phrases.
+- TTS says one phrase, stops, and waits for the user.
+- Correct or substantial partial pronunciation advances immediately.
+- A failed attempt stays on the same phrase and is never treated as a new
+  conversational prompt.
+- The phrase is not automatically re-spoken after every attempt.
+
+Responsiveness and echo safety
+- Dedicated one-worker/newest-only transcription lane for follower attempts.
+- Normal Gemini answer requests cannot occupy that lane.
+- TTS and between-phrase microphone segments are discarded locally.
+- VAD state is flushed at every TTS/user boundary.
+- Default follower VAD: 80 ms start, 240 ms end, 120 ms minimum.
+- Default next-phrase delay: 0 ms.
+- Matching is local after transcription; no second answer-generation call.
+
+Default acceptance
+- Nominal phrase: 4 words (2 minimum, 6 maximum after rebalancing).
+- At least 50 percent of ordered/fuzzy words, one word minimum, and four
+  compact matching characters.
+- Short phrases can therefore advance from one distinctive correctly heard
+  word; tiny/common accidental sounds are less likely to pass.
+
+Requirements
+- Enable Spoken answers.
+- Enable Rhythm follower: say each short phrase, then continue.
+- A Gemini API key/network connection is still needed for audio transcription.
+
+Advanced settings
+rhythmPhraseWords=4
+rhythmPhraseMinWords=2
+rhythmPhraseMaxWords=6
+rhythmMatchRatio=0.50
+rhythmMatchMinWords=1
+rhythmMatchMinChars=4
+rhythmAttemptStartMs=80
+rhythmAttemptEndMs=240
+rhythmAttemptMinMs=120
+rhythmAttemptMaxMs=3200
+rhythmTranscribeOutputTokens=64
+rhythmAdvanceDelayMs=0

@@ -1,0 +1,13 @@
+Fix applied: keep listening while spoken answers play, and improve English/Spanish TTS voice selection.
+
+Changes:
+1. The microphone is no longer muted or ignored while TextToSpeech is playing.
+2. When spoken answers are enabled, AudioRecord now prefers VOICE_COMMUNICATION and enables Android AcousticEchoCanceler and NoiseSuppressor when available. This helps reduce the app's own speaker audio while still capturing nearby user speech.
+3. Gemini's transcription prompt now receives the recent app-spoken replies and is instructed to omit only those replies from the transcript. If a real user talks over/after the app, it should keep that new user speech.
+4. A local transcript cleanup step strips the app's own recent spoken reply from mixed transcripts instead of dropping the whole utterance.
+5. TTS replies are now queued in the app, not blindly queued inside the TTS engine. The app applies the correct language/voice immediately before each utterance starts, which avoids Spanish being read with the previous English voice or English being read with the previous Spanish voice.
+6. Auto TTS language detection was improved for English/Spanish. Forced Spoken reply language still overrides auto.
+
+Phone setup tip:
+If Spanish still sounds English, install/enable a Spanish voice in Android settings:
+Settings -> General management -> Text-to-speech output -> Preferred engine/settings -> Install voice data/language data.

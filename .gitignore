@@ -1,0 +1,38 @@
+# Git / IDE
+.git/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Android / Gradle
+.gradle/
+.kotlin/
+**/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+.externalNativeBuild/
+.cxx/
+
+# Credentials and signing material
+.env
+.env.*
+secrets.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.key
+
+# Generated / temporary files
+*.log
+*.tmp
+*.bak
+*.bak.*
+*~
+*.hprof

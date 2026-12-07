@@ -1,0 +1,14 @@
+
+
+Repeat barge-in hotfix applied.
+
+Behavior:
+- During TTS playback, the recorder no longer waits indefinitely for silence.
+- It submits short slices every repeatBargeInSliceMs while repeat-by-prefix is enabled and TTS is active.
+- Matched double repeat cues can interrupt current answer/repeat playback before the old playback finishes.
+- Single echo-like repeat fragments while TTS is active are still ignored.
+- Use the intentional double cue while the app is speaking, e.g.:
+  The sun's red The sun's red
+
+New advanced setting:
+- repeatBargeInSliceMs: default 1200. Lower values interrupt faster but can create more transcription calls while TTS is speaking.

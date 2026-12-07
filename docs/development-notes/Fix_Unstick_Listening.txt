@@ -1,0 +1,18 @@
+Unstick Listening patch applied.
+
+Reason:
+The previous spoken-answer echo fix could use Android VOICE_COMMUNICATION,
+AcousticEchoCanceler, or NoiseSuppressor. On some phones this attenuates the
+microphone enough that the app's fixed VAD threshold never triggers, so the UI
+stays at "Listening".
+
+Changes:
+1. VOICE_COMMUNICATION capture now defaults OFF.
+2. Hardware AcousticEchoCanceler defaults OFF.
+3. Hardware NoiseSuppressor defaults OFF.
+4. The default energyThreshold is reduced from 180.0 to 90.0.
+5. The default utteranceEnergyThreshold is reduced from 60.0 to 35.0.
+6. Adaptive VAD was added so saved old settings can still detect quiet speech.
+
+The software self-reply echo filter and Gemini prompt-based echo filtering can
+still ignore the app's own spoken replies. Rebuild/reinstall after patching.

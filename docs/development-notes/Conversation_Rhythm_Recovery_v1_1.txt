@@ -1,0 +1,15 @@
+Answer Machine reliability/rhythm patch v1.1
+
+Fixes:
+- Gradle 8.7 compatibility with Android Gradle Plugin 8.5.2.
+- Adaptive final utterance energy gate, not only frame VAD.
+- Separate concurrent transcription and answer pools.
+- Bounded newest-first TTS-time probe lane to prevent echo backlogs.
+- Retry/backoff for timeout, HTTP 429, and temporary 5xx responses.
+- Safe hardware echo-processing defaults and one-time settings migration.
+- Doubled phrases repeat remembered answers before answer generation.
+- TTS cursor tracking prevents own speech/shadow speech becoming prompts.
+- Rhythm-follow rewinds the last actually pronounced normal/repeated reply.
+
+Spoken cues still require audio transcription. Once text exists, repeat and rhythm
+matching are local and do not request a new AI-generated answer.

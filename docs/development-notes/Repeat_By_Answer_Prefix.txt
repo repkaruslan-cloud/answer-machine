@@ -1,0 +1,28 @@
+
+
+Repeat-by-answer-prefix patch applied.
+
+Requested behavior:
+- After the app answers, the user can say at least the beginning of that answer to make the app repeat it.
+- The repeat can target any answer remembered in the current listening session.
+- Repeating the same answer multiple times slows down the spoken playback.
+- If the user talks along with the app while it is already repeating/speaking, a single matching phrase should not derail the app.
+- If the user says the same cue twice while the app is speaking, the app treats that as an intentional restart-from-here cue.
+
+Implementation:
+1. AnswerMachine now stores a session answer history from normal Gemini replies.
+2. After transcription, before calling Gemini for a new answer, AnswerMachine checks whether the transcript is a prefix of a remembered answer.
+3. A matched prefix calls MainActivity.onRepeatReply instead of sending the cue to Gemini.
+4. The repeat path uses TextToSpeech with an automatically reduced rate on repeat #2, repeat #3, etc.
+5. MainActivity tells AnswerMachine when TTS playback is active. AnswerMachine uses that state captured at utterance time to ignore ordinary one-time shadowing while the app is speaking.
+6. If the transcript starts with the same cue twice, such as "The sun's red The sun's red", AnswerMachine searches for that cue anywhere in remembered answers and asks MainActivity to interrupt TTS and speak from that part.
+7. The feature is text/prefix based. No biometric voiceprint or voice enrollment audio is stored.
+
+New main-screen option:
+- Repeat answers when I say the beginning of a past reply
+
+New advanced settings:
+- repeatHistoryLimit: number of answers kept for repeat matching in the current listening session; 0 disables repeat memory.
+- repeatPrefixMinWords: minimum words required in the cue.
+- repeatPrefixMinChars: minimum compact characters required in the cue.
+- repeatPrefixMaxWords: maximum words accepted as a repeat cue.
